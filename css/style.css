@@ -314,7 +314,6 @@ kbd {
 .sec .tail { display: block; margin-top: 4px; }
 .fact { background: var(--fact-bg); color: var(--fact-ink); padding: 0 4px; border-radius: 4px; font-weight: 700; white-space: nowrap; }
 .xref { font-weight: 700; text-decoration: none; border-bottom: 1.5px dashed currentColor; cursor: pointer; background: none; border-top: 0; border-left: 0; border-right: 0; padding: 0; color: var(--accent); }
-.no-info { margin-top: 16px; font-size: 14px; color: var(--muted); }
 
 .orig { margin-top: 18px; font-size: 14px; }
 .orig summary { cursor: pointer; color: var(--muted); font-weight: 600; }

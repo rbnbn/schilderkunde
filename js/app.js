@@ -268,7 +268,7 @@
 
   function renderSections(s) {
     if (!s.sections.length) {
-      return s.kurz ? '' : '<p class="no-info">Das Zeichen erklärt sich über seinen Namen – präg dir Bild und Bezeichnung ein.</p>';
+      return '';
     }
     return s.sections.map((sec) => {
       const meta = SEC_META[sec.kind];
