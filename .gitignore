@@ -1,0 +1,30 @@
+# Betriebssystem
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editoren / IDEs
+.vscode/
+.idea/
+*.swp
+*~
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node (falls später Abhängigkeiten dazukommen)
+node_modules/
+npm-debug.log*
+
+# Zwischenergebnisse der Datenextraktion (tools/run.mjs → extract.json)
+extract.json
+
+# Exportierter Lernfortschritt
+schilderkunde-fortschritt-*.json
+
+# Logs und temporäre Dateien
+*.log
+*.tmp

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Schilderkunde</title>
+  <meta name="description" content="Verkehrszeichen lernen mit Karteikarten und verteilter Wiederholung.">
+  <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 30 28H2z' fill='%23fff' stroke='%23c8102e' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4 29.5 27.5h-27z" fill="#fff" stroke="#c8102e" stroke-width="3.5" stroke-linejoin="round"/><path d="M16 12v7" stroke="#1d1d1f" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="23" r="1.8" fill="#1d1d1f"/></svg>
+      <span>Schilderkunde</span>
+    </a>
+    <nav class="nav" aria-label="Hauptnavigation">
+      <a href="#/" data-route="start">Übersicht</a>
+      <a href="#/lernen" data-route="lernen">Lernen</a>
+      <a href="#/katalog" data-route="katalog">Alle Zeichen</a>
+    </nav>
+  </header>
+
+  <main id="view" tabindex="-1"></main>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="icon-btn modal-close" data-close aria-label="Schließen">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data/signs.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
