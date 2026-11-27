@@ -9,7 +9,6 @@
     --color-success: var(--success);
     --color-success-foreground: var(--success-foreground);
     --color-lv-neu: var(--lv-neu);
-    --color-lv-gesehen: var(--lv-gesehen);
     --color-lv-lernen: var(--lv-lernen);
     --color-lv-festigen: var(--lv-festigen);
     --color-lv-sicher: var(--lv-sicher);
@@ -83,12 +82,11 @@
     --radius: 0.625rem;
     --success: oklch(0.527 0.154 150.069);
     --success-foreground: oklch(0.985 0 0);
-    --lv-neu: #cfccc3;
-    --lv-gesehen: #9a9ca3;
-    --lv-lernen: #e4572e;
-    --lv-festigen: #eaa300;
-    --lv-sicher: #3fae6f;
-    --lv-gemeistert: #17703f;
+    --lv-neu: #d6d3cb;
+    --lv-lernen: #e5484d;
+    --lv-festigen: #f2a516;
+    --lv-sicher: #53b46b;
+    --lv-gemeistert: #0d6b55;
     --sidebar: oklch(0.985 0 0);
     --sidebar-foreground: oklch(0.145 0 0);
     --sidebar-primary: oklch(0.681 0.162 75.834);
@@ -126,7 +124,6 @@
     --success: oklch(0.723 0.191 149.579);
     --success-foreground: oklch(0.145 0 0);
     --lv-neu: #4a4a50;
-    --lv-gesehen: #7b7d85;
     --sidebar: oklch(0.205 0 0);
     --sidebar-foreground: oklch(0.985 0 0);
     --sidebar-primary: oklch(0.795 0.184 86.047);

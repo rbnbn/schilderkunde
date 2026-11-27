@@ -26,7 +26,7 @@ import {
 } from "~/lib/learn"
 import { levelOf, relTime } from "~/lib/model"
 import type { Question } from "~/lib/quiz"
-import { BY_ID, CATS, LEVEL_IDX, MIN, SIGNS } from "~/lib/signs"
+import { BY_ID, CATS, LEVELS, LEVEL_IDX, MIN, SIGNS } from "~/lib/signs"
 import { useAppState } from "~/lib/store"
 import type { Card as CardState, Sign } from "~/lib/types"
 
@@ -219,9 +219,7 @@ function QuestionCard({ cur, s }: { cur: Current; s: Session }) {
       : item.extra
         ? { text: "Zusatzübung", accent: false }
         : {
-            text: ["Neu", "Gesehen", "Lernen", "Festigen", "Sicher", "Gemeistert"][
-              LEVEL_IDX[levelOf(state.cards[sign.id])]
-            ],
+            text: LEVELS[LEVEL_IDX[levelOf(state.cards[sign.id])]].label,
             accent: false,
           }
 

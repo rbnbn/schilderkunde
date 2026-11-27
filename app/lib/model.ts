@@ -65,8 +65,7 @@ export function retr(c: Card | null | undefined, now = Date.now()): number {
 
 export function levelOf(c: Card | null | undefined): LevelKey {
   if (!c || (!c.views && !c.reps)) return "neu"
-  if (!c.S) return "gesehen"
-  if (c.S < 1) return "lernen"
+  if (!c.S || c.S < 1) return "lernen" // auch nur angeschaute Zeichen: das Lernen hat begonnen
   if (c.S < 7) return "festigen"
   if (c.S < 21) return "sicher"
   return "gemeistert"
@@ -91,7 +90,7 @@ export function fmtPct(v: number): string {
 
 export function isDue(c: Card | null | undefined, now = Date.now()): boolean {
   if (!c) return false
-  if (!c.S) return c.reps > 0 || c.views > 0 // gesehen, aber noch nicht gekonnt
+  if (!c.S) return c.reps > 0 || c.views > 0 // angeschaut, aber noch nicht gekonnt
   return c.due <= now
 }
 

@@ -8,7 +8,6 @@ export type CatKey =
 
 export type LevelKey =
   | "neu"
-  | "gesehen"
   | "lernen"
   | "festigen"
   | "sicher"

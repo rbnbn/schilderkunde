@@ -220,9 +220,7 @@ export function buildQueue(state: AppState, cats: CatKey[]) {
   const due = seen
     .filter((s) => isDue(card(s), now))
     .sort((a, b) => retr(card(a), now) - retr(card(b), now))
-  const inFlight = pool.filter((s) =>
-    ["gesehen", "lernen"].includes(levelOf(card(s)))
-  ).length
+  const inFlight = pool.filter((s) => levelOf(card(s)) === "lernen").length
   // Nicht zu viel Neues gleichzeitig: Wer viele frische Karten offen hat, festigt zuerst.
   const newBudget =
     inFlight > 40

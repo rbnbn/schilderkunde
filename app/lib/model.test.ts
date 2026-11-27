@@ -62,6 +62,8 @@ describe("Gedächtnismodell", () => {
     expect(s0.cards["201"].S).toBe(10) // Eingabe bleibt unverändert
   })
   it("Stufen und Beherrschung hängen nur von S ab", () => {
+    expect(levelOf(null)).toBe("neu")
+    expect(levelOf(card({ views: 1 }))).toBe("lernen") // nur angeschaut
     expect(levelOf(card({ S: 0.5 }))).toBe("lernen")
     expect(levelOf(card({ S: 3 }))).toBe("festigen")
     expect(levelOf(card({ S: 10 }))).toBe("sicher")

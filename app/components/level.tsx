@@ -5,7 +5,6 @@ import type { Card, LevelKey } from "~/lib/types"
 
 export const LV_BG: Record<LevelKey, string> = {
   neu: "bg-lv-neu",
-  gesehen: "bg-lv-gesehen",
   lernen: "bg-lv-lernen",
   festigen: "bg-lv-festigen",
   sicher: "bg-lv-sicher",

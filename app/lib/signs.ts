@@ -60,16 +60,11 @@ export const CAT_ORDER: CatKey[] = [
 ]
 
 export const LEVELS: { key: LevelKey; label: string; desc: string }[] = [
-  { key: "neu", label: "Neu", desc: "Noch nie gesehen" },
-  {
-    key: "gesehen",
-    label: "Gesehen",
-    desc: "Angeschaut, aber noch nicht sicher abgerufen",
-  },
+  { key: "neu", label: "Ungesehen", desc: "Noch nicht angeschaut" },
   {
     key: "lernen",
     label: "Lernen",
-    desc: "Frisch gelernt – hält noch keinen Tag",
+    desc: "Angeschaut oder frisch gelernt – hält noch keinen Tag",
   },
   { key: "festigen", label: "Festigen", desc: "Hält ein paar Tage" },
   { key: "sicher", label: "Sicher", desc: "Hält über eine Woche" },
