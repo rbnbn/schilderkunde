@@ -11,7 +11,7 @@ npx wrangler secret put SYNC_TOKEN                      # langes Zufallstoken
 npx wrangler deploy
 ```
 
-Danach die Worker-Adresse in `js/config.js` eintragen. Ein Gerät wird mit dem Link
+Danach die Worker-Adresse in `app/config.ts` eintragen. Ein Gerät wird mit dem Link
 `https://<seite>/#sync=<token>` eingerichtet (der Teil nach `#` geht nie an einen Server).
 
 Sicherungen: Vor jedem Überschreiben legt der Worker einmal pro Tag `backup:<Datum>` an

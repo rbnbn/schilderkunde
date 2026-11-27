@@ -30,3 +30,8 @@ schilderkunde-fortschritt-*.json
 *.tmp
 .wrangler/
 .dev.vars
+
+# React Router / Vite
+build/
+.react-router/
+*.tsbuildinfo

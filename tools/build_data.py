@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Baut data/signs.js aus tools/adac_raw.json.
+"""Baut app/data/signs.json aus tools/adac_raw.json.
 
 - zerlegt die ADAC-Erläuterungen in Abschnitte (Regel / Gut zu wissen / Hinweis),
   nummerierte Listen mit Unterpunkten a), b), ...
@@ -385,10 +385,11 @@ def main():
         s["clozes"] = make_clozes(s)
         signs.append(s)
 
-    js = "// Automatisch erzeugt von tools/build_data.py – nicht von Hand bearbeiten.\n"
-    js += "// Quelle: https://www.adac.de/verkehr/recht/verkehrszeichen/\n"
-    js += "window.SIGNS = " + json.dumps(signs, ensure_ascii=False, indent=0) + ";\n"
-    (ROOT / "data" / "signs.js").write_text(js, encoding="utf-8")
+    # Automatisch erzeugt – nicht von Hand bearbeiten.
+    # Quelle: https://www.adac.de/verkehr/recht/verkehrszeichen/
+    out = ROOT / "app" / "data" / "signs.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(signs, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
     n_cl = sum(len(s["clozes"]) for s in signs)
     print(f"{len(signs)} Zeichen, {sum(1 for s in signs if s['kurz'])} Merksätze, {n_cl} Lückentext-Fragen")

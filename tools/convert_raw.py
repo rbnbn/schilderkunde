@@ -2,7 +2,7 @@
 """Wandelt die Ausgabe von tools/extract.js in tools/adac_raw.json um und lädt die Bilder.
 
     node tools/run.mjs tools/extract.js extract.json
-    python3 tools/convert_raw.py extract.json        # schreibt tools/adac_raw.json, lädt img/*.png
+    python3 tools/convert_raw.py extract.json        # schreibt tools/adac_raw.json, lädt public/img/*.png
     python3 tools/build_data.py
 """
 import html
@@ -33,9 +33,9 @@ def main(src):
             "text": text, "links": links, "videos": videos,
         })
     (ROOT / "tools" / "adac_raw.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
-    (ROOT / "img").mkdir(exist_ok=True)
+    (ROOT / "public" / "img").mkdir(parents=True, exist_ok=True)
     for o in out:
-        dest = ROOT / "img" / f"{o['id']}.png"
+        dest = ROOT / "public" / "img" / f"{o['id']}.png"
         if not dest.exists():
             urllib.request.urlretrieve(o["img_src"], dest)
     print(f"{len(out)} Zeichen geschrieben")

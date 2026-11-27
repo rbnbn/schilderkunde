@@ -4,11 +4,26 @@ Kleine Web-App zum Lernen der 300 Verkehrszeichen aus dem
 [ADAC-Verkehrszeichenkatalog](https://www.adac.de/verkehr/recht/verkehrszeichen/), aufgebaut als
 Karteikartensystem mit verteilter Wiederholung.
 
-## Starten
+## Entwickeln und veröffentlichen
 
-`index.html` im Browser öffnen. Es braucht keinen Server und keinen Build-Schritt.
-Der Lernfortschritt liegt im `localStorage` des Browsers. Unter **Lernen → Fortschritt sichern**
-lässt er sich als JSON exportieren und wieder importieren.
+React + React Router (SPA-Modus), Tailwind CSS und [shadcn/ui](https://ui.shadcn.com)
+(Preset `b6GMQNVxI`, Base UI). Benötigt Node ≥ 20 und pnpm.
+
+```sh
+pnpm install
+pnpm dev            # http://localhost:5173/schilderkunde/
+pnpm test           # Gedächtnismodell, Zusammenführen, Übernahme des alten Stands
+pnpm typecheck
+pnpm build          # → build/client (statisch, inkl. 404.html für direkte Links)
+```
+
+**GitHub Pages:** `.github/workflows/deploy.yml` baut bei jedem Push auf `main` und veröffentlicht
+`build/client`. Einmalig unter *Settings → Pages → Source* **„GitHub Actions“** wählen.
+Die App liegt unter `/schilderkunde/` (`basename` in `react-router.config.ts`).
+
+Der Lernfortschritt liegt im `localStorage` des Browsers (Schlüssel `schilderkunde.v1`, Format
+unverändert zur Vorgängerversion) und lässt sich unter **Lernen → Fortschritt sichern** als JSON
+exportieren und importieren. Alte Adressen (`#/lernen/start`) werden weitergeleitet.
 
 ## Wie gelernt wird
 
@@ -32,8 +47,8 @@ lässt er sich als JSON exportieren und wieder importieren.
 | `tools/run.mjs`, `tools/extract.js` | lesen den ADAC-Katalog per Headless-Chrome aus (Chrome unter macOS) |
 | `tools/convert_raw.py` | macht daraus `tools/adac_raw.json` und lädt fehlende Bilder |
 | `tools/adac_raw.json` | Rohdaten: Nummer, Name, Kategorie, Bild-URL, Erläuterung |
-| `tools/build_data.py` | baut `data/signs.js`: gegliederte Erläuterungen, „Du“-Form, Merksätze, Lückentexte |
-| `img/` | Zeichenbilder (PNG, vom ADAC-CDN) |
+| `tools/build_data.py` | baut `app/data/signs.json`: gegliederte Erläuterungen, „Du“-Form, Merksätze, Lückentexte |
+| `public/img/` | Zeichenbilder (PNG, vom ADAC-CDN) |
 
 ```sh
 node tools/run.mjs tools/extract.js extract.json   # nur nötig, wenn der ADAC-Katalog sich ändert
