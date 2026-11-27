@@ -865,7 +865,7 @@
             <span class="spacer"></span>
             <button class="btn danger" id="reset-btn">Alles zurücksetzen</button>
           </div>
-          ${SYNC_URL && syncToken ? '<div style="padding:0 20px 20px" class="small muted">☁︎ <span id="sync-status">Noch nicht synchronisiert</span> · <a href="#/lernen" id="sync-now">jetzt synchronisieren</a></div>' : ''}
+          ${SYNC_URL && syncToken ? '<div style="padding:0 20px 20px" class="small muted">☁︎ <span id="sync-status">Noch nicht synchronisiert</span> · <a href="#/lernen" id="sync-now">jetzt synchronisieren</a></div><div style="padding:0 20px 20px" class="row"><button class="btn" id="sync-link">Link für anderes Gerät teilen</button><span class="small muted">Öffnen auf dem zweiten Gerät richtet die Synchronisation dort ein. Der Link enthält deinen Schlüssel – nur an dich selbst senden.</span></div>' : ''}
         </details>
       </div>`;
 
@@ -893,6 +893,7 @@
     });
     $('#export-btn').addEventListener('click', exportProgress);
     if ($('#sync-now')) $('#sync-now').addEventListener('click', (e) => { e.preventDefault(); syncNow(); });
+    if ($('#sync-link')) $('#sync-link').addEventListener('click', shareSyncLink);
     $('#import-file').addEventListener('change', importProgress);
     $('#reset-btn').addEventListener('click', () => {
       if (confirm('Wirklich den gesamten Lernfortschritt löschen? Das gilt auch für die synchronisierten Geräte.')) {
@@ -900,6 +901,20 @@
       }
     });
     $('#start-btn').focus();
+  }
+
+  // Öffentliche Adresse (GitHub Pages) – wird im Sync-Link verwendet, wenn die App lokal geöffnet ist
+  const PUBLIC_URL = 'https://rbnbn.github.io/schilderkunde/';
+
+  async function shareSyncLink() {
+    const base = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? PUBLIC_URL : `${location.origin}${location.pathname}`;
+    const url = `${base}#sync=${syncToken}`;
+    // System-Teilen nur auf Touch-Geräten; auf dem Desktop (v. a. Chrome/macOS) kann es den Tab abstürzen lassen
+    if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+      try { await navigator.share({ title: 'Schilderkunde – Sync-Link', url }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(url); toast('Link kopiert – auf dem anderen Gerät öffnen'); }
+    catch (e) { prompt('Link auf dem anderen Gerät öffnen:', url); }
   }
 
   function exportProgress() {
