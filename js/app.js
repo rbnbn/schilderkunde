@@ -642,20 +642,7 @@
 
       ${weak.length ? `
         <h2 class="section-title">Deine Stolpersteine</h2>
-        <div class="weak-list">${weak.map((o) => `<button class="weak-item" data-sign="${esc(o.s.id)}">${plate(o.s)}<span class="wi-name">${esc(o.s.name)}<br><span class="tiny muted">${o.c.wrong}× falsch · ${mastery(o.c)} %</span></span></button>`).join('')}</div>` : ''}
-
-      <h2 class="section-title">So lernst du hier</h2>
-      <details class="card method" ${learned ? '' : 'open'}>
-        <summary>Warum diese App so funktioniert, wie sie funktioniert</summary>
-        <div class="method-grid">
-          <div><h4>🧠 Abrufen statt Anschauen</h4>Du lernst am meisten, wenn du dich aktiv erinnern musst. Deshalb ist jede Wiederholung eine Frage, kein bloßes Durchblättern.</div>
-          <div><h4>📅 Wiederholen mit Abstand</h4>Jedes Zeichen kommt genau dann wieder, wenn du es sonst bald vergessen würdest. Sitzt es, werden die Abstände länger: Stunden, Tage, Wochen.</div>
-          <div><h4>🎯 Automatische Bewertung</h4>Du musst nichts selbst einstufen. Richtig/falsch und deine Antwortzeit bestimmen die Stufe. Mit „Weiß ich nicht“ vermeidest du Glückstreffer.</div>
-          <div><h4>🔀 Ähnliches unterscheiden</h4>Je besser du ein Zeichen kannst, desto ähnlicher werden die falschen Antworten – bis hin zu genau den Zeichen, die du selbst schon verwechselt hast.</div>
-          <div><h4>🔁 Mehrere Blickwinkel</h4>Bild → Bedeutung, Bedeutung → Bild und Fragen zu Zahlen und Regeln (z. B. „Wie viele Meter …?“) verankern das Wissen fester.</div>
-          <div><h4>🍱 Kleine Portionen</h4>Wenige neue Zeichen pro Runde, die kurz nach dem Kennenlernen abgefragt werden. Fehler kommen in derselben Runde noch einmal.</div>
-        </div>
-      </details>`;
+        <div class="weak-list">${weak.map((o) => `<button class="weak-item" data-sign="${esc(o.s.id)}">${plate(o.s)}<span class="wi-name">${esc(o.s.name)}<br><span class="tiny muted">${o.c.wrong}× falsch · ${mastery(o.c)} %</span></span></button>`).join('')}</div>` : ''}`;
     view.querySelectorAll('[data-sign]').forEach((b) => b.addEventListener('click', () => openDetail(b.dataset.sign)));
   }
 
