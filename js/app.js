@@ -857,15 +857,17 @@
             <span class="hint-keys">Tipp: Antworten mit <kbd>1</kbd>–<kbd>4</kbd>, „Weiß ich nicht“ mit <kbd>0</kbd>, weiter mit <kbd>Enter</kbd></span>
           </div>
         </div>
-        <details class="card method" style="margin-top:16px">
+        <details class="card backup" style="margin-top:16px">
           <summary>Fortschritt sichern oder zurücksetzen</summary>
-          <div style="padding:0 20px 20px" class="row">
-            <button class="btn" id="export-btn">Fortschritt exportieren</button>
-            <label class="btn">Importieren<input type="file" accept="application/json" id="import-file" hidden></label>
-            <span class="spacer"></span>
-            <button class="btn danger" id="reset-btn">Alles zurücksetzen</button>
+          <div class="backup-body">
+            <div class="row">
+              <button class="btn" id="export-btn">Fortschritt exportieren</button>
+              <label class="btn">Importieren<input type="file" accept="application/json" id="import-file" hidden></label>
+              <span class="spacer"></span>
+              <button class="btn danger" id="reset-btn">Alles zurücksetzen</button>
+            </div>
+            ${SYNC_URL && syncToken ? '<div class="backup-sync"><div class="small muted">☁︎ <span id="sync-status">Noch nicht synchronisiert</span> · <a href="#/lernen" id="sync-now">jetzt synchronisieren</a></div><div class="row"><button class="btn" id="sync-link">Link für anderes Gerät teilen</button></div><p class="small muted">Öffnen auf dem zweiten Gerät richtet die Synchronisation dort ein. Der Link enthält deinen Schlüssel – nur an dich selbst senden.</p></div>' : ''}
           </div>
-          ${SYNC_URL && syncToken ? '<div style="padding:0 20px 20px" class="small muted">☁︎ <span id="sync-status">Noch nicht synchronisiert</span> · <a href="#/lernen" id="sync-now">jetzt synchronisieren</a></div><div style="padding:0 20px 20px" class="row"><button class="btn" id="sync-link">Link für anderes Gerät teilen</button><span class="small muted">Öffnen auf dem zweiten Gerät richtet die Synchronisation dort ein. Der Link enthält deinen Schlüssel – nur an dich selbst senden.</span></div>' : ''}
         </details>
       </div>`;
 

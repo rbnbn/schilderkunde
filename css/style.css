@@ -443,3 +443,12 @@ button.up:hover { background: var(--surface-3); }
 .sync-badge[data-state="ok"] { color: #2e9b57; }
 .sync-badge[data-state="err"] { color: #d9534f; }
 .sync-badge[data-state="busy"] { opacity: .6; }
+
+/* Einklappbarer Bereich „Fortschritt sichern“ */
+.backup > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; cursor: pointer; font-weight: 700; list-style: none; }
+.backup > summary::-webkit-details-marker { display: none; }
+.backup > summary::after { content: "▾"; color: var(--muted); transition: transform .15s; }
+.backup[open] > summary::after { transform: rotate(180deg); }
+.backup-body { padding: 0 20px 20px; display: flex; flex-direction: column; gap: 16px; }
+.backup-sync { display: flex; flex-direction: column; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line, rgba(0,0,0,.08)); }
+.backup-sync p { margin: 0; }
