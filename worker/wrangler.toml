@@ -1,0 +1,7 @@
+name = "schilderkunde-sync"
+main = "index.js"
+compatibility_date = "2025-01-01"
+
+[[kv_namespaces]]
+binding = "STORE"
+id = "d62f983a36774ae096651a62d983b839"

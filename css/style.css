@@ -445,3 +445,9 @@ kbd {
 .fb-body > .row .plate { width: 96px; height: 72px; flex: none; }
 button.up { border: 0; width: 100%; cursor: pointer; text-align: left; font: inherit; color: inherit; }
 button.up:hover { background: var(--surface-3); }
+
+/* Sync-Anzeige */
+.sync-badge { margin-left: 8px; font-size: 15px; line-height: 1; color: var(--muted); }
+.sync-badge[data-state="ok"] { color: #2e9b57; }
+.sync-badge[data-state="err"] { color: #d9534f; }
+.sync-badge[data-state="busy"] { opacity: .6; }

@@ -88,7 +88,7 @@
   }
   let state = loadState();
   let saveFailed = false;
-  function save() {
+  function persistLocal() {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(state));
     } catch (e) {
@@ -96,6 +96,121 @@
       saveFailed = true;
     }
   }
+  function save() {
+    persistLocal();
+    scheduleSync();
+  }
+
+  // ------------------------------------------------------------------
+  // Synchronisation zwischen Geräten (optional, siehe worker/README.md)
+  //
+  // Der Stand liegt als ein JSON-Dokument bei einem kleinen Cloudflare-Worker. Jedes Gerät
+  // führt den Serverstand mit dem eigenen zusammen (nie überschreiben) und lädt das Ergebnis
+  // hoch. Der Server prüft die Version (rev) und legt vor jedem Überschreiben eine Tagessicherung an.
+  // ------------------------------------------------------------------
+  const SYNC_URL = String(window.SYNC_URL || '').replace(/\/$/, '');
+  const SYNC_KEY = 'schilderkunde.sync';
+  let syncToken = '';
+  try { syncToken = localStorage.getItem(SYNC_KEY) || ''; } catch (e) { /* ignore */ }
+  let syncBusy = false;
+  let syncAgain = false;
+  let syncTimer = null;
+  let syncForce = false; // nach „Alles zurücksetzen“: Server bewusst überschreiben
+
+  // Einrichtungslink: https://…/#sync=<token>
+  (function adoptTokenFromUrl() {
+    const m = /[#&/]sync=([A-Za-z0-9_-]{16,})/.exec(location.hash);
+    if (!m) return;
+    syncToken = m[1];
+    try { localStorage.setItem(SYNC_KEY, syncToken); } catch (e) { /* ignore */ }
+    history.replaceState(null, '', location.pathname + location.search);
+    setTimeout(() => toast('Synchronisation eingerichtet'), 300);
+  })();
+
+  function stable(v) {
+    if (Array.isArray(v)) return `[${v.map(stable).join(',')}]`;
+    if (v && typeof v === 'object') return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${stable(v[k])}`).join(',')}}`;
+    return JSON.stringify(v);
+  }
+  /** Zwei Stände vereinen, ohne etwas zu verlieren. a = lokal (Einstellungen gelten lokal), b = Server. */
+  function mergeStates(a, b) {
+    const out = { ...b, ...a, v: 1, cards: {}, conf: {}, days: {}, settings: a.settings };
+    const ids = new Set([...Object.keys(a.cards || {}), ...Object.keys(b.cards || {})]);
+    ids.forEach((id) => {
+      const x = (a.cards || {})[id];
+      const y = (b.cards || {})[id];
+      if (!x || !y) { out.cards[id] = x || y; return; }
+      // Beantwortungen zählen: wer die jüngere Antwort (last) kennt, gewinnt; bei Gleichstand der mit mehr Wiederholungen.
+      const win = (x.last || 0) !== (y.last || 0) ? ((x.last || 0) > (y.last || 0) ? x : y) : ((x.reps || 0) >= (y.reps || 0) ? x : y);
+      out.cards[id] = { ...win, views: Math.max(x.views || 0, y.views || 0), seenAt: Math.max(x.seenAt || 0, y.seenAt || 0) || undefined, first: Math.min(x.first || Infinity, y.first || Infinity) };
+      if (out.cards[id].first === Infinity) delete out.cards[id].first;
+      if (out.cards[id].seenAt === undefined) delete out.cards[id].seenAt;
+    });
+    [a.conf || {}, b.conf || {}].forEach((src) => Object.keys(src).forEach((id) => {
+      out.conf[id] = out.conf[id] || {};
+      Object.keys(src[id]).forEach((o) => { out.conf[id][o] = Math.max(out.conf[id][o] || 0, src[id][o]); });
+    }));
+    [a.days || {}, b.days || {}].forEach((src) => Object.keys(src).forEach((d) => {
+      if (!out.days[d] || src[d].n > out.days[d].n) out.days[d] = src[d];
+    }));
+    return out;
+  }
+
+  function setBadge(kind, text) {
+    const el = document.getElementById('sync-badge');
+    if (!el) return;
+    el.hidden = !syncToken || !SYNC_URL;
+    el.dataset.state = kind;
+    el.title = text;
+    const st = document.getElementById('sync-status');
+    if (st) st.textContent = text;
+  }
+  async function syncApi(method, rev, body, force) {
+    const res = await fetch(`${SYNC_URL}/state${force ? '?force=1' : ''}`, {
+      method,
+      headers: { Authorization: `Bearer ${syncToken}`, ...(method === 'PUT' ? { 'Content-Type': 'application/json', 'If-Match': String(rev) } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (res.status === 401) throw new Error('auth');
+    if (res.status !== 409 && !res.ok) throw new Error(`http ${res.status}`);
+    return { status: res.status, data: await res.json() };
+  }
+  function scheduleSync(delay = 2500) {
+    if (!SYNC_URL || !syncToken) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(syncNow, delay);
+  }
+  async function syncNow() {
+    if (!SYNC_URL || !syncToken) return;
+    if (syncBusy) { syncAgain = true; return; }
+    syncBusy = true;
+    setBadge('busy', 'Synchronisiere …');
+    try {
+      let changedLocal = false;
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const got = await syncApi('GET');
+        const { rev, state: remote } = got.data;
+        let next = state;
+        if (remote && typeof remote.cards === 'object' && !syncForce) next = mergeStates(state, remote);
+        if (stable(next) !== stable(state)) { state = next; persistLocal(); changedLocal = true; }
+        if (remote && !syncForce && stable(state) === stable(remote)) break; // schon identisch
+        const put = await syncApi('PUT', rev, { state }, syncForce);
+        if (put.status === 409 && put.data.error === 'stale') continue; // anderes Gerät war schneller → neu zusammenführen
+        if (put.status === 409) throw new Error(put.data.error || 'conflict');
+        syncForce = false;
+        break;
+      }
+      setBadge('ok', `Synchronisiert um ${new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr`);
+      if (changedLocal && $('#modal').hidden && (route === 'start' || route === 'katalog')) navigate();
+    } catch (e) {
+      setBadge('err', e.message === 'auth' ? 'Sync-Schlüssel ungültig' : 'Nicht synchronisiert (offline?) – lokal ist alles gespeichert');
+    } finally {
+      syncBusy = false;
+      if (syncAgain) { syncAgain = false; scheduleSync(1000); }
+    }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') scheduleSync(300); });
+  window.addEventListener('online', () => scheduleSync(300));
 
   function getCard(id) { return state.cards[id] || null; }
   function ensureCard(id) {
@@ -132,6 +247,14 @@
   function mastery(c) {
     if (!c || !c.S) return 0;
     return Math.max(1, Math.min(100, Math.round((100 * Math.log(1 + c.S * 4)) / Math.log(1 + 21 * 4))));
+  }
+  /** Ø Beherrschung in % über alle Zeichen der Liste (nicht geübte zählen als 0). */
+  function avgMastery(list) {
+    return list.reduce((a, s) => a + mastery(getCard(s.id)), 0) / list.length;
+  }
+  /** Prozentwert ohne Nachkommastellen; kleine Werte (0–10 %) mit einer Nachkommastelle, damit sie nicht als 0 erscheinen. */
+  function fmtPct(v) {
+    return v > 0 && v < 10 ? v.toFixed(1).replace('.', ',') : String(Math.round(v));
   }
   function isDue(c, now = Date.now()) {
     if (!c) return false;
@@ -450,8 +573,8 @@
     const prev = sessionPreview();
     const today = state.days[todayKey()] || { n: 0, ok: 0 };
     const str = streak();
-    const avgRaw = SIGNS.reduce((a, s) => a + mastery(getCard(s.id)), 0) / SIGNS.length;
-    const avgM = avgRaw > 0 && avgRaw < 10 ? avgRaw.toFixed(1).replace('.', ',') : Math.round(avgRaw);
+    const avg = avgMastery(SIGNS);
+    const avgM = `${fmtPct(avg)} %`;
     const tomorrow = SIGNS.filter((s) => { const c = getCard(s.id); return c && c.S && c.due > Date.now() && c.due <= Date.now() + DAY; }).length;
 
     let headline, sub;
@@ -486,7 +609,7 @@
           </div>
           <div class="hero-stats">
             <div class="stat"><div class="num">${learned}<span class="muted" style="font-size:16px"> / ${SIGNS.length}</span></div><div class="lbl">Zeichen kennengelernt</div></div>
-            <div class="stat"><div class="num">${avgM} %</div><div class="lbl">Ø Beherrschung</div></div>
+            <div class="stat"><div class="num">${avgM}</div><div class="lbl">Ø Beherrschung</div></div>
             <div class="stat"><div class="num">${today.n}</div><div class="lbl">Antworten heute${today.n ? ` · ${Math.round((today.ok / today.n) * 100)} % richtig` : ''}</div></div>
             <div class="stat"><div class="num">${str}</div><div class="lbl">${str === 1 ? 'Lerntag' : 'Lerntage'} in Folge</div></div>
           </div>
@@ -504,14 +627,14 @@
         ${CAT_ORDER.map((k) => {
           const list = SIGNS.filter((s) => s.cat === k);
           const cc = levelCounts(list);
-          const m = Math.round(list.reduce((a, s) => a + mastery(getCard(s.id)), 0) / list.length);
+          const m = avgMastery(list);
           const due = list.filter((s) => isDue(getCard(s.id))).length;
           const ex = BY_ID[CATS[k].example];
           return `
             <article class="card cat-card">
               <header>${plate(ex, 'thumb')}<div><h3>${CATS[k].label}</h3><span class="tiny muted">${list.length} Zeichen · ${list.length - cc.neu} gesehen</span></div></header>
-              ${stackedBar(cc, list.length)}
-              <div class="row"><span>Ø ${m} % beherrscht${due ? ` · ${due} fällig` : ''}</span>
+              <div class="bar" role="progressbar" aria-label="Beherrschung" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(m)}"><span style="width:${m}%;background:var(--accent)"></span></div>
+              <div class="row"><span>Ø ${fmtPct(m)} % beherrscht${due ? ` · ${due} fällig` : ''}</span>
                 <span><a href="#/katalog/${k}">ansehen</a> · <a href="#/lernen/${k}">nur diese lernen</a></span></div>
             </article>`;
         }).join('')}
@@ -755,6 +878,7 @@
             <span class="spacer"></span>
             <button class="btn danger" id="reset-btn">Alles zurücksetzen</button>
           </div>
+          ${SYNC_URL && syncToken ? '<div style="padding:0 20px 20px" class="small muted">☁︎ <span id="sync-status">Noch nicht synchronisiert</span> · <a href="#/lernen" id="sync-now">jetzt synchronisieren</a></div>' : ''}
         </details>
       </div>`;
 
@@ -781,10 +905,11 @@
       renderStep();
     });
     $('#export-btn').addEventListener('click', exportProgress);
+    if ($('#sync-now')) $('#sync-now').addEventListener('click', (e) => { e.preventDefault(); syncNow(); });
     $('#import-file').addEventListener('change', importProgress);
     $('#reset-btn').addEventListener('click', () => {
-      if (confirm('Wirklich den gesamten Lernfortschritt löschen? Das lässt sich nicht rückgängig machen.')) {
-        state = freshState(); save(); session = null; toast('Fortschritt zurückgesetzt'); renderLearn(arg);
+      if (confirm('Wirklich den gesamten Lernfortschritt löschen? Das gilt auch für die synchronisierten Geräte.')) {
+        state = freshState(); syncForce = true; save(); session = null; toast('Fortschritt zurückgesetzt'); renderLearn(arg);
       }
     });
     $('#start-btn').focus();
@@ -1157,4 +1282,6 @@
     return;
   }
   navigate();
+  setBadge('busy', 'Synchronisiere …');
+  scheduleSync(100);
 })();
